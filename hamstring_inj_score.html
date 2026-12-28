@@ -131,13 +131,6 @@
       </div>
     </div>
     <div class="form-row">
-      <label>운동선수</label>
-      <div class="seg" id="segAthlete">
-        <button type="button" data-v="예">예</button>
-        <button type="button" data-v="아니오">아니오</button>
-      </div>
-    </div>
-    <div class="form-row">
       <label>최근 치료 후 더 아팠던 기간 (flare)<span class="lbl-opt">선택</span></label>
       <div class="seg" id="segFlare">
         <button type="button" data-v="해당없음">해당없음</button>
@@ -248,7 +241,7 @@
   ];
 
   const state = {
-    side:null, athlete:null, flare:null,
+    side:null, flare:null,
     vas:{ vas_rest:null, vas_activity:null },
     phatPain:{ sit:null, stride:null, rest:null },
     phatTime:{ chair:null, drive:null, run:null },
@@ -298,7 +291,7 @@
       document.getElementById(id).classList.remove("miss");
       updateProgress();
     }); };
-    segBind("segSide","side"); segBind("segAthlete","athlete"); segBind("segFlare","flare");
+    segBind("segSide","side"); segBind("segFlare","flare");
     // VAS + PHAT pain (both .vas)
     document.body.addEventListener("click",e=>{
       const vb=e.target.closest(".vas button"); if(!vb) return;
@@ -372,8 +365,8 @@
   // ---------- 항목 매트릭스(가로형, 표준화 0-100↑) ----------
   function buildItemsMatrix(ts) {
     const regNo=document.getElementById("regNo").value.trim();
-    const H=["제출시각","등록번호","측","운동선수","주사후통증","VAS_안정","VAS_활동"];
-    const R=[ts,regNo,state.side||"",state.athlete,state.flare||"",
+    const H=["제출시각","등록번호","측","주사후통증","VAS_안정","VAS_활동"];
+    const R=[ts,regNo,state.side||"",state.flare||"",
       r1((10-state.vas.vas_rest)/10*100), r1((10-state.vas.vas_activity)/10*100)];
     const add=(l,v)=>{ H.push(l); R.push(v); };
     add("PHAT_앉기통증", r1((10-state.phatPain.sit)/10*100));
@@ -394,8 +387,8 @@
     const submittedDate=now.toLocaleDateString("en-CA",{timeZone:"Asia/Seoul"}); // 제출일(YYYY-MM-DD, Asia/Seoul) — 평가시점 버튼 대신 자동 기록
     const ph=scorePhat(), l=scoreLefs(); const teg=state.tegner;
     const regNo=document.getElementById("regNo").value.trim();
-    const headers=["제출시각","등록번호","측","운동선수","주사후통증","VAS_안정","VAS_활동","PHAT_통증(/30)","PHAT_시간(/45)","PHAT_활동(/15)","PHAT_압통(/10)","PHAT(0-100)","LEFS(0-80)","LEFS(0-100)","Tegner(0-10)"];
-    const row=[ ts, regNo, state.side||"", state.athlete, state.flare||"",
+    const headers=["제출시각","등록번호","측","주사후통증","VAS_안정","VAS_활동","PHAT_통증(/30)","PHAT_시간(/45)","PHAT_활동(/15)","PHAT_압통(/10)","PHAT(0-100)","LEFS(0-80)","LEFS(0-100)","Tegner(0-10)"];
+    const row=[ ts, regNo, state.side||"", state.flare||"",
       state.vas.vas_rest, state.vas.vas_activity,
       ph.pain, ph.time, ph.act, ph.tender, ph.total,
       l.raw, l.norm, (teg===null ? "" : teg) ];
@@ -403,7 +396,6 @@
     const extras=[];
     if(state.side) extras.push(state.side);
     if(state.flare) extras.push(`flare ${state.flare}`);
-    if(state.athlete==="예") extras.push("운동선수");
     const chartText = `[햄스트링 부분파열] PHAT ${ph.total}/100 · LEFS ${l.raw}/80 (${l.norm}) · Tegner ${teg===null?"-":teg} · VAS ${state.vas.vas_rest}/${state.vas.vas_activity}`
       + (extras.length ? ` · ${extras.join(" · ")}` : "")
       + ` (등록번호 ${regNo})`;
@@ -427,7 +419,6 @@
     const els=[];
     const reg=document.getElementById("regNo"); reg.classList.toggle("miss", regNoBad(reg.value)); regNoHintUpdate(reg);
     if(regNoBad(reg.value)) els.push(reg.closest(".form-row"));
-    const segA=document.getElementById("segAthlete"); segA.classList.toggle("miss", !state.athlete); if(!state.athlete) els.push(segA.closest(".form-row"));
     const q=(cond,id)=>{ const el=document.getElementById(id); if(el){ el.classList.toggle("show-missing",cond); if(cond) els.push(el); } };
     q(state.vas.vas_rest===null,"vas-vas_rest"); q(state.vas.vas_activity===null,"vas-vas_activity");
     PHAT_PAIN.forEach(o=>q(state.phatPain[o.key]===null,"phatpain-"+o.key));
@@ -464,13 +455,13 @@
     document.getElementById("newBtn").onclick=()=>{ resetForm(); hideOverlay(); };
   }
   function resetForm(){
-    state.side=null; state.athlete=null; state.flare=null;
+    state.side=null; state.flare=null;
     state.vas={vas_rest:null,vas_activity:null};
     state.phatPain={sit:null,stride:null,rest:null}; state.phatTime={chair:null,drive:null,run:null}; state.phatAct=null; state.phatTender=null;
     state.lefs=new Array(LEFS.length).fill(null); state.tegner=null;
     document.getElementById("regNo").value="";
     renderVas(); renderPhatPain(); renderPhatTime(); renderPhatAct(); renderPhatTender(); renderLefs(); renderTegner();
-    document.querySelectorAll("#segSide button, #segAthlete button, #segFlare button").forEach(x=>x.classList.remove("on"));
+    document.querySelectorAll("#segSide button, #segFlare button").forEach(x=>x.classList.remove("on"));
     document.querySelectorAll("#tegnerOpts .opt").forEach(x=>x.classList.remove("selected"));
     document.querySelectorAll(".show-missing").forEach(x=>x.classList.remove("show-missing"));
     updateProgress(); window.scrollTo({top:0,behavior:"smooth"});
