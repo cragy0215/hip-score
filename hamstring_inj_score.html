@@ -381,14 +381,14 @@
     // 연구번호(PH-01…) 자동 표시: 같은 행 오른쪽(=등록번호)을 'PH_대응표'에서 찾는다.
     const prj = `=IFERROR(INDEX(PH_대응표!$A:$A,MATCH(INDIRECT("RC[1]",FALSE),PH_대응표!$B:$B,0)),"")`;
     // 차트에 바로 붙여넣는 한 줄 (VAS · LEFS · PHAT · Tegner). 같은 행의 다른 열을 상대참조한다.
-    const chartFormula = `=IF(INDIRECT("RC[-13]",FALSE)="","","VAS "&INDIRECT("RC[-10]",FALSE)&"/"&INDIRECT("RC[-9]",FALSE)&" · LEFS "&INDIRECT("RC[-3]",FALSE)&"/80 · PHAT "&INDIRECT("RC[-4]",FALSE)&"/100 · Tegner "&IF(INDIRECT("RC[-1]",FALSE)="","-",INDIRECT("RC[-1]",FALSE))&IF(INDIRECT("RC[-11]",FALSE)="",""," · "&INDIRECT("RC[-11]",FALSE))&" ("&INDIRECT("RC[-14]",FALSE)&")")`;
+    const chartFormula = `=IF(INDIRECT("RC[-13]",FALSE)="","","VAS "&INDIRECT("RC[-10]",FALSE)&"/"&INDIRECT("RC[-9]",FALSE)&" · LEFS "&INDIRECT("RC[-3]",FALSE)&" · PHAT "&INDIRECT("RC[-4]",FALSE)&" · Tegner "&IF(INDIRECT("RC[-1]",FALSE)="","-",INDIRECT("RC[-1]",FALSE))&IF(INDIRECT("RC[-11]",FALSE)="",""," · "&INDIRECT("RC[-11]",FALSE))&" · "&INDIRECT("RC[-14]",FALSE))`;
     const headers=["연구번호","등록번호","제출시각","측","VAS_안정","VAS_활동","PHAT_통증(/30)","PHAT_시간(/45)","PHAT_활동(/15)","PHAT_압통(/10)","PHAT(0-100)","LEFS(0-80)","LEFS(0-100)","Tegner(0-10)","차트용 한 줄"];
     const row=[ prj, regNo, ts, state.side||"",
       state.vas.vas_rest, state.vas.vas_activity,
       ph.pain, ph.time, ph.act, ph.tender, ph.total,
       l.raw, l.norm, (teg===null ? "" : teg), chartFormula ];
     const items=buildItemsMatrix(ts, prj);
-    const chartText = `VAS ${state.vas.vas_rest}/${state.vas.vas_activity} · LEFS ${l.raw}/80 · PHAT ${ph.total}/100 · Tegner ${teg===null?"-":teg}`
+    const chartText = `VAS ${state.vas.vas_rest}/${state.vas.vas_activity} · LEFS ${l.raw} · PHAT ${ph.total} · Tegner ${teg===null?"-":teg}`
       + (state.side ? ` · ${state.side}` : "")
       + ` (등록번호 ${regNo})`;
     return { form:FORM_ID, sheetHeaders:headers, sheetRow:row, chartText:chartText,
