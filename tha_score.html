@@ -509,19 +509,22 @@
     const regNo=document.getElementById("regNo").value.trim();
 
     // THA 탭 = 스크롤 없이 한눈에 보는 "요약 점수"만 (문항 상세는 THA_items 탭)
-    const headers=["제출시각","등록번호","평가시점",
+    // 차트에 바로 붙여넣는 한 줄 (D열). 같은 행의 다른 열을 상대참조한다.
+    const chartFormula = `=IF(INDIRECT("RC[-2]",FALSE)="","","VAS 안정("&INDIRECT("RC[1]",FALSE)&")/활동("&INDIRECT("RC[2]",FALSE)&") · mHHS "&INDIRECT("RC[3]",FALSE)&" · WOMAC "&INDIRECT("RC[8]",FALSE)&" · "&INDIRECT("RC[-1]",FALSE))`;
+
+    const headers=["제출시각","등록번호","평가시점","차트용 한 줄",
       "VAS_안정","VAS_활동","mHHS(0-100)",
       "WOMAC_통증(/20)","WOMAC_강직(/8)","WOMAC_기능(/68)","WOMAC_총점(/96)","WOMAC(0-100,높을수록좋음)"];
 
-    const row=[ tsLocal, regNo, state.timepoint,
+    const row=[ tsLocal, regNo, state.timepoint, chartFormula,
       state.vas.vas_rest, state.vas.vas_activity, m.total,
       w.sub.pain, w.sub.stiffness, w.sub.function, w.raw, w.norm ];
 
     const items=buildItemsMatrix(tsLocal); // 가로형 항목 매트릭스 (표준화 0-100)
 
     // 간호사 이메일/차트용 한 줄 요약
-    const chartText = `[${FORM_ID} 기능평가 · ${state.timepoint}] mHHS ${m.total} / WOMAC ${w.raw}/96 (환산 ${w.norm})`
-      + ` / VAS 안정 ${state.vas.vas_rest}·활동 ${state.vas.vas_activity} (등록번호 ${regNo})`;
+    const chartText = `VAS 안정(${state.vas.vas_rest})/활동(${state.vas.vas_activity}) · mHHS ${m.total} · WOMAC ${w.norm}`
+      + ` · ${state.timepoint} (등록번호 ${regNo})`;
 
     return {
       form:FORM_ID, sheetHeaders:headers, sheetRow:row, chartText:chartText,

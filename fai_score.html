@@ -580,12 +580,15 @@
     const regNo=document.getElementById("regNo").value.trim();
 
     // 원본 FAI 탭 = 스크롤 없이 한눈에 보는 "요약 점수"만 (문항 상세는 FAI_long 탭에 있음)
-    const headers=["제출시각","등록번호","평가시점","운동선수",
+    // 차트에 바로 붙여넣는 한 줄 (D열). 같은 행의 다른 열을 상대참조한다.
+    const chartFormula = `=IF(INDIRECT("RC[-2]",FALSE)="","","VAS 안정("&INDIRECT("RC[2]",FALSE)&")/활동("&INDIRECT("RC[3]",FALSE)&") · mHHS "&INDIRECT("RC[4]",FALSE)&" · NAHS "&INDIRECT("RC[9]",FALSE)&IF(INDIRECT("RC[10]",FALSE)="",""," · HOS "&INDIRECT("RC[10]",FALSE)&"%")&" · "&INDIRECT("RC[-1]",FALSE))`;
+
+    const headers=["제출시각","등록번호","평가시점","차트용 한 줄","운동선수",
       "VAS_안정","VAS_활동","mHHS(0-100)",
       "NAHS_통증(/20)","NAHS_증상(/16)","NAHS_기능(/20)","NAHS_활동(/24)","NAHS(0-100)",
       "HOS_Sport(%)"];
 
-    const row=[ tsLocal, regNo, state.timepoint, state.athlete,
+    const row=[ tsLocal, regNo, state.timepoint, chartFormula, state.athlete,
       state.vas.vas_rest, state.vas.vas_activity, m.total,
       n.sub.pain, n.sub.symptom, n.sub.function, n.sub.activity, n.norm,
       (h.percent===null?"":h.percent) ];
@@ -593,9 +596,9 @@
     const items=buildItemsMatrix(tsLocal); // 가로형 항목 매트릭스 (표준화 0-100)
 
     // 간호사 이메일/차트용 한 줄 요약
-    const chartText = `[${FORM_ID} 기능평가 · ${state.timepoint}] mHHS ${m.total} / NAHS ${n.norm}`
-      + ((state.athlete==="예" && h.percent!==null) ? ` / HOS ${h.percent}%` : "")
-      + ` / VAS 안정 ${state.vas.vas_rest}·활동 ${state.vas.vas_activity} (등록번호 ${regNo})`;
+    const chartText = `VAS 안정(${state.vas.vas_rest})/활동(${state.vas.vas_activity}) · mHHS ${m.total} · NAHS ${n.norm}`
+      + ((state.athlete==="예" && h.percent!==null) ? ` · HOS ${h.percent}%` : "")
+      + ` · ${state.timepoint} (등록번호 ${regNo})`;
 
     return {
       form:FORM_ID, sheetHeaders:headers, sheetRow:row, chartText:chartText,
