@@ -119,8 +119,8 @@
   <section class="card">
     <h2>환자 정보</h2>
     <div class="form-row">
-      <label for="regNo">등록번호<span id="regNoHint" style="display:block;font-weight:400;font-size:13px;color:var(--muted);margin-top:2px">숫자만 · 주민등록번호 아님</span></label>
-      <input id="regNo" type="text" inputmode="numeric" autocomplete="off" maxlength="10" placeholder="병원 등록번호 (숫자만)" />
+      <label for="regNo">등록번호<span id="regNoHint" style="display:block;font-weight:400;font-size:13px;color:var(--muted);margin-top:2px">숫자 8자리 · 주민등록번호 아님</span></label>
+      <input id="regNo" type="text" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="병원 등록번호 (숫자 8자리)" />
     </div>
     <div class="form-row">
       <label>아픈 쪽 (측)<span class="lbl-opt">선택</span></label>
@@ -415,12 +415,12 @@
   // ---------- overlay / 빈항목 ----------
   function showOverlay(html){ document.getElementById("modal").innerHTML=html; document.getElementById("overlay").classList.add("show"); }
   function hideOverlay(){ document.getElementById("overlay").classList.remove("show"); }
-  // 등록번호는 병원 등록번호(숫자 6~10자리)만 받는다. 주민등록번호(13자리)가 들어가는 것을 막는다. (2026-11-16)
-  function regNoBad(v){ const d=String(v||"").replace(/\D/g,""); return d.length<6 || d.length>10; }
+  // 등록번호는 병원 등록번호(정확히 숫자 8자리)만 받는다. 그 외 자리수·주민등록번호는 막는다. (2026-12-28)
+  function regNoBad(v){ return !/^\d{8}$/.test(String(v||"").trim()); }
   function regNoHintUpdate(el){
     const h=document.getElementById("regNoHint"); if(!h) return;
     const bad = el.value.trim() && regNoBad(el.value);
-    h.textContent = bad ? "병원 등록번호가 맞는지 확인해 주세요 (주민등록번호 아님)" : "숫자만 · 주민등록번호 아님";
+    h.textContent = bad ? "병원 등록번호 8자리인지 확인해 주세요 (주민등록번호 아님)" : "숫자 8자리 · 주민등록번호 아님";
     h.style.color = bad ? "var(--warn)" : "var(--muted)";
   }
   function markMissing() {
