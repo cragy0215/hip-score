@@ -381,13 +381,13 @@
     const l=scoreLefs(), h=scoreHos(); const teg=scoreTegner();
     const regNo=document.getElementById("regNo").value.trim();
     // 차트에 바로 붙여넣는 한 줄 (D열). 같은 행의 다른 열을 상대참조한다.
-    const chartFormula = `=IF(INDIRECT("RC[-2]",FALSE)="","","VAS 안정("&INDIRECT("RC[2]",FALSE)&")/활동("&INDIRECT("RC[3]",FALSE)&") · LEFS "&INDIRECT("RC[4]",FALSE)&" · Tegner "&INDIRECT("RC[6]",FALSE)&IF(INDIRECT("RC[7]",FALSE)="",""," · HOS "&INDIRECT("RC[7]",FALSE)&"%")&" · "&INDIRECT("RC[-1]",FALSE))`;
+    const chartFormula = `=IF(INDIRECT("RC[-2]",FALSE)="","","["&INDIRECT("RC[-1]",FALSE)&"]VAS_안정 "&INDIRECT("RC[2]",FALSE)&" / VAS_활동 "&INDIRECT("RC[3]",FALSE)&" / LEFS(0-80) "&INDIRECT("RC[4]",FALSE)&" / Tegner(0-10) "&INDIRECT("RC[6]",FALSE)&IF(INDIRECT("RC[7]",FALSE)="",""," / HOS_Sport(%) "&INDIRECT("RC[7]",FALSE)&"%"))`;
     const headers=["제출시각","등록번호","평가시점","차트용 한 줄","운동선수","VAS_안정","VAS_활동","LEFS(0-80)","LEFS(0-100)","Tegner(0-10)","HOS_Sport(%)"];
     const row=[ ts, regNo, state.timepoint, chartFormula, state.athlete, state.vas.vas_rest, state.vas.vas_activity, l.raw, l.norm, teg, (h.percent===null?"":h.percent) ];
     const items=buildItemsMatrix(ts);
-    const chartText = `VAS 안정(${state.vas.vas_rest})/활동(${state.vas.vas_activity}) · LEFS ${l.raw} · Tegner ${teg}`
-      + ((state.athlete==="예" && h.percent!==null) ? ` · HOS ${h.percent}%` : "")
-      + ` · ${state.timepoint} (등록번호 ${regNo})`;
+    const chartText = `[${state.timepoint}]VAS_안정 ${state.vas.vas_rest} / VAS_활동 ${state.vas.vas_activity} / LEFS(0-80) ${l.raw} / Tegner(0-10) ${teg}`
+      + ((state.athlete==="예" && h.percent!==null) ? ` / HOS_Sport(%) ${h.percent}%` : "")
+      + ` (등록번호 ${regNo})`;
     return { form:FORM_ID, sheetHeaders:headers, sheetRow:row, chartText:chartText,
       itemsHeaders:items.headers, itemsRows:[items.row],
       submittedAtLocal:ts, regNo, timepoint:state.timepoint, athlete:state.athlete };
